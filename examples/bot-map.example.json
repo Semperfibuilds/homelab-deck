@@ -1,0 +1,91 @@
+{
+  "mode": "file",
+  "generated_at": "2026-01-01T12:00:00Z",
+  "note": "Example Bot Map file. Point config.json bot_map_file here to test.",
+  "divisions": [
+    {
+      "id": "operations",
+      "label": "Operations",
+      "lead": "ops-coordinator",
+      "bots": [
+        {
+          "slug": "ops-coordinator",
+          "name": "Ops Coordinator",
+          "title": "Routine & Backup Lead",
+          "status": "working",
+          "reports_to": "",
+          "direct_reports": [
+            "build-runner"
+          ],
+          "agent_id": "example-ops-01",
+          "last_active_local": "5m ago",
+          "completion_pct": 75,
+          "completion_basis": "3 of 4 items done",
+          "purpose": "Coordinates backups, updates, and health checks.",
+          "open_tasks": 1,
+          "done_tasks": 3,
+          "total_tasks": 4,
+          "open_handoffs": 1,
+          "needs_you": false,
+          "activity_label": "Active",
+          "tasks": [
+            {
+              "id": "t1",
+              "title": "Verify weekly backup restore",
+              "status": "open",
+              "source": "docs:ops/checklist.md",
+              "completion_pct": 50
+            }
+          ],
+          "alerts": [],
+          "links": [
+            {
+              "label": "Runbook",
+              "url": "docs:ops/README.md"
+            }
+          ],
+          "prompt_text": "Coordinate homelab maintenance and report blockers clearly.",
+          "details_redacted_reason": ""
+        },
+        {
+          "slug": "build-runner",
+          "name": "Build Runner",
+          "title": "CI Helper",
+          "status": "idle",
+          "reports_to": "ops-coordinator",
+          "direct_reports": [],
+          "agent_id": "example-build-02",
+          "last_active_local": "1h ago",
+          "completion_pct": 100,
+          "completion_basis": "2 of 2 items done",
+          "purpose": "Runs automated container builds and smoke tests.",
+          "open_tasks": 0,
+          "done_tasks": 2,
+          "total_tasks": 2,
+          "open_handoffs": 0,
+          "needs_you": false,
+          "activity_label": "Idle",
+          "tasks": [],
+          "alerts": [],
+          "links": [],
+          "prompt_text": "",
+          "details_redacted_reason": ""
+        }
+      ]
+    }
+  ],
+  "needs_you": [],
+  "handoffs": [
+    {
+      "id": "h1",
+      "from_bot": "build-runner",
+      "to_bot": "ops-coordinator",
+      "status": "open",
+      "stale_open": false,
+      "subject": "weekly-image-refresh",
+      "preview": "Base images rebuilt and verified.",
+      "timestamp_local": "10m ago",
+      "sha16": "0123456789abcdef"
+    }
+  ]
+}

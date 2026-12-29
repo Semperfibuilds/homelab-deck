@@ -1,0 +1,110 @@
+name: Installer tests
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit & security tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Python & run unit/security/theme tests
+        run: |
+          python3 -m py_compile deck/collector.py deck/server.py deck/bot_map_ingest.py
+          python3 -m unittest tests/test_deck.py -v
+          python3 tests/check_css.py
+
+  unix:
+    name: ${{ matrix.os }} (${{ matrix.kind }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        kind: [git, zip]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare source (${{ matrix.kind }})
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.kind }}" = "zip" ]; then
+            mkdir -p "$RUNNER_TEMP/zip" "$RUNNER_TEMP/unzipped"
+            git archive --format=zip --prefix=homelab-deck-main/ -o "$RUNNER_TEMP/zip/homelab-deck-main.zip" HEAD
+            python3 -m zipfile -e "$RUNNER_TEMP/zip/homelab-deck-main.zip" "$RUNNER_TEMP/unzipped"
+            echo "SRC=$RUNNER_TEMP/unzipped/homelab-deck-main" >> "$GITHUB_ENV"
+            ls -la "$RUNNER_TEMP/unzipped/homelab-deck-main"
+          else
+            echo "SRC=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run installer test
+        shell: bash
+        run: bash tests/unix-installer-test.sh "$SRC" "${{ matrix.kind }}"
+
+      - name: Installer logs
+        if: always()
+        shell: bash
+        run: |
+          for f in /tmp/install-demo.log /tmp/install-nots.log /tmp/update.log /tmp/uninstall.log /tmp/install-serve.log /tmp/uninstall-serve.log; do
+            [ -f "$f" ] && { echo "----- $f"; cat "$f"; }
+          done
+          exit 0
+
+  windows:
+    name: windows-latest (${{ matrix.kind }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [git, zip]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare source (${{ matrix.kind }})
+        shell: powershell
+        run: |
+          if ("${{ matrix.kind }}" -eq "zip") {
+            $zip = Join-Path $env:RUNNER_TEMP "homelab-deck-main.zip"
+            git archive --format=zip --prefix=homelab-deck-main/ -o $zip HEAD
+            $dest = Join-Path $env:RUNNER_TEMP "unzipped"
+            Expand-Archive -Path $zip -DestinationPath $dest -Force
+            "SRC=$(Join-Path $dest 'homelab-deck-main')" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+            Get-ChildItem (Join-Path $dest 'homelab-deck-main')
+          } else {
+            "SRC=$env:GITHUB_WORKSPACE" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          }
+
+      - name: Run installer test with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\windows-installer-test.ps1 -SourceDir "$env:SRC" -Kind "${{ matrix.kind }}"
+          exit $LASTEXITCODE
+
+      - name: Installer logs
+        if: always()
+        shell: powershell
+        run: |
+          foreach ($f in 'install-demo.log','install-nots.log','update.log','uninstall.log','install-serve.log','uninstall-serve.log') {
+            $p = Join-Path $env:RUNNER_TEMP $f
+            if (Test-Path $p) { Write-Host "----- $f"; Get-Content $p }
+          }
+
+  windows-standard-user:
+    name: windows-latest (standard user, no admin)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and uninstall as a standard user
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\windows-standard-user.ps1
+          exit $LASTEXITCODE

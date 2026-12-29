@@ -1,0 +1,17 @@
+{
+  "_comment": "Copy to config.json (the installer does this for you). All keys are optional.",
+  "demo": false,
+  "port": 8787,
+  "ollama_url": "auto",
+  "ollama_label": "",
+  "owner_tailscale_login": "",
+  "enable_host_power_controls": false,
+  "bot_map_file": "",
+  "bot_open_url_template": "",
+  "bot_dashboard_url": "",
+  "lan_devices": [],
+  "device_labels": {},
+  "beszel_url": "",
+  "beszel_email": "",
+  "beszel_password": ""
+}

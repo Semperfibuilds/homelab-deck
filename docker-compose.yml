@@ -1,0 +1,22 @@
+# Homelab Deck in Docker.
+# The container listens on 8787 inside; it is published on the host's loopback only,
+# so it is not reachable from your LAN. Use Tailscale Serve on the host to share it
+# with your tailnet over HTTPS:
+#   tailscale serve --bg --https=443 http://127.0.0.1:8787
+# (If 443 is already used by another Serve/Funnel route, use --https=8443 instead.)
+services:
+  homelab-deck:
+    build:
+      context: .
+      dockerfile: deck/Dockerfile
+    container_name: homelab-deck
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOMELAB_DECK_PORT:-8787}:8787"
+    volumes:
+      - ./data:/data
+      - ./config.json:/app/config.json:ro
+      # Linux: lets the container read this host's Tailscale status (read-only).
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock:ro
+    environment:
+      HOMELAB_DECK_DEMO: "${HOMELAB_DECK_DEMO:-0}"

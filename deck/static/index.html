@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Homelab Deck</title>
+  <meta name="description" content="Self-hosted Tailscale homelab command deck">
+  <meta id="meta-theme-color" name="theme-color" content="#3b255e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="icon" href="/icons/homelab-deck.ico">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <svg class="art-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b2667"/><stop offset="0.6" stop-color="#8b4d70"/><stop offset="1" stop-color="#e09f7d"/></linearGradient>
+      <linearGradient id="phg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#352459"/><stop offset="1" stop-color="#b46a72"/></linearGradient>
+      <linearGradient id="tbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2e2152"/><stop offset="1" stop-color="#9e5a72"/></linearGradient>
+    </defs>
+  </svg>
+
+  <div class="sunset-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" class="mountains-svg">
+      <defs>
+        <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--m1-a, #6b4464)" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="var(--m1-b, #2a1b3d)" stop-opacity="0.92" />
+        </linearGradient>
+        <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--m2-a, #482c52)" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="var(--m2-b, #191029)" stop-opacity="0.98" />
+        </linearGradient>
+        <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--m3-a, #2d1b3f)" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="var(--m3-b, #110a1d)" stop-opacity="1" />
+        </linearGradient>
+      </defs>
+      <path d="M0,660 L190,565 L370,615 L560,520 L770,590 L980,500 L1210,585 L1440,515 L1440,900 L0,900 Z" fill="url(#m1)" />
+      <path d="M0,720 L230,635 L460,690 L690,610 L920,675 L1160,605 L1440,665 L1440,900 L0,900 Z" fill="url(#m2)" />
+      <path d="M0,790 L280,735 L580,780 L880,725 L1190,775 L1440,730 L1440,900 L0,900 Z" fill="url(#m3)" />
+    </svg>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"></div>
+        <div class="brand-text">
+          <span class="brand-title">Homelab Deck</span>
+          <span id="topbar-host" class="brand-sub">Connecting…</span>
+        </div>
+      </div>
+      <div class="topbar-pills">
+        <span id="pill-live" class="pill pill-live"><span class="pill-dot"></span>Live</span>
+        <span id="pill-ts" class="pill pill-ts">Tailscale</span>
+        <span id="pill-owner" class="pill pill-owner">Read-only</span>
+        <select id="theme-select" class="theme-select" aria-label="Color theme" title="Choose color theme">
+          <option value="sunset">Sunset</option>
+          <option value="frost">Frost (Light)</option>
+          <option value="synthwave">Synthwave</option>
+          <option value="terminal">Terminal</option>
+          <option value="ocean">Ocean</option>
+          <option value="forest">Forest</option>
+          <option value="high-contrast">High Contrast</option>
+        </select>
+      </div>
+    </div>
+    <nav class="tab-bar" aria-label="Primary sections">
+      <div class="tab-bar-inner">
+        <button type="button" class="tab-btn active" data-tab="devices">Devices</button>
+        <button type="button" id="tab-btn-botmap" class="tab-btn hidden" data-tab="botmap">Bot Map</button>
+        <button type="button" class="tab-btn" data-tab="map">Network Map</button>
+        <button type="button" class="tab-btn" data-tab="agents">Agents</button>
+        <button type="button" class="tab-btn" data-tab="activity">Activity</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <section id="tab-devices" class="tab-panel active" aria-label="Devices">
+      <div id="owner-banner" class="owner-banner hidden" role="status">
+        Read-only view. Open the secure Tailscale dashboard with the owner account to use all controls.
+      </div>
+
+      <div class="page-heading">
+        <h1>Connections</h1>
+        <p>Your computers, mobile devices, and home network</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input id="device-filter" class="search-input" type="search" placeholder="Filter devices, IPs, OS…" autocomplete="off">
+        </div>
+        <div id="group-filters" class="group-filters" role="group" aria-label="Device groups">
+          <button type="button" class="filter-pill active" data-group="all">All</button>
+          <button type="button" class="filter-pill" data-group="computers">Computers</button>
+          <button type="button" class="filter-pill" data-group="mobile">Mobile</button>
+          <button type="button" class="filter-pill" data-group="network">Network</button>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="btn-show-hidden" class="btn btn-ghost btn-sm hidden">Show hidden</button>
+          <button type="button" id="btn-refresh" class="btn btn-ghost btn-sm" title="Refresh now">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="devices-layout">
+        <div id="device-sections" class="device-sections"></div>
+
+        <aside class="sidebar" aria-label="Quick status panels">
+          <section id="tailscale-panel" class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Tailscale</h2>
+                <p class="panel-sub">Connections from this host</p>
+              </div>
+              <span id="ts-online-count" class="panel-badge">0 online</span>
+            </div>
+            <div id="ts-peers-list" class="peers-list"></div>
+          </section>
+
+          <section id="ollama-panel" class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h2 id="ollama-title" class="panel-title">Ollama</h2>
+                <p id="ollama-sub" class="panel-sub">Local inference host</p>
+              </div>
+              <span id="ollama-status" class="panel-badge">Idle</span>
+            </div>
+            <div class="ollama-controls">
+              <select id="ollama-model-select" class="select-input" aria-label="Select Ollama model">
+                <option value="">No models loaded</option>
+              </select>
+              <div class="ollama-row">
+                <span id="ollama-loaded-state" class="muted-text">No active model</span>
+                <button type="button" id="btn-ollama-unload" class="btn btn-danger btn-sm hidden">Unload</button>
+              </div>
+              <div class="ollama-row">
+                <button type="button" id="btn-speedtest" class="btn btn-primary btn-sm">Run Speedtest</button>
+                <span id="speedtest-result" class="speedtest-result"></span>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="tab-botmap" class="tab-panel" aria-label="Bot Map">
+      <div class="glass-panel botmap-header">
+        <div class="botmap-top">
+          <div class="botmap-title-group">
+            <h2 class="panel-title">Bot Map</h2>
+            <span id="botmap-freshness" class="panel-badge">Loading</span>
+          </div>
+          <div class="botmap-top-actions">
+            <div id="botmap-subtabs" class="botmap-subtabs" role="tablist" aria-label="Bot Map views">
+              <button type="button" class="pill-btn active" data-bm-view="roster">Roster</button>
+              <button type="button" class="pill-btn" data-bm-view="needs">Needs You <span id="botmap-needs-count" class="subtab-count">0</span></button>
+              <button type="button" class="pill-btn" data-bm-view="handoffs">Handoffs <span id="botmap-handoffs-count" class="subtab-count">0</span></button>
+            </div>
+            <a id="botmap-open-link" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener">Open External Dashboard ↗</a>
+          </div>
+        </div>
+        <div id="botmap-note" class="botmap-note hidden"></div>
+        <div id="botmap-summary" class="botmap-summary"></div>
+        <div id="botmap-roster-controls" class="botmap-controls">
+          <input id="botmap-search" class="search-input" type="search" placeholder="Search bots, roles, tasks…" autocomplete="off">
+          <select id="botmap-status-filter" class="select-input botmap-select" aria-label="Filter bots by status">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="waiting_on_owner">Needs you</option>
+            <option value="idle">Idle</option>
+            <option value="paused">Paused</option>
+          </select>
+          <select id="botmap-sort" class="select-input botmap-select" aria-label="Sort bots">
+            <option value="default">Sort: Division</option>
+            <option value="completion">Sort: Completion %</option>
+            <option value="open_tasks">Sort: Open tasks</option>
+            <option value="name">Sort: Name</option>
+          </select>
+          <div id="botmap-div-filters" class="group-filters"></div>
+        </div>
+      </div>
+      <div id="botmap-inspector" class="bot-inspector glass-panel hidden" aria-label="Bot details and controls"></div>
+      <div id="botmap-divisions" class="botmap-grid"></div>
+      <div id="botmap-needs-view" class="botmap-panel-list hidden"></div>
+      <div id="botmap-handoffs-view" class="botmap-panel-list hidden"></div>
+    </section>
+
+    <section id="tab-map" class="tab-panel" aria-label="Network Map">
+      <div class="glass-panel map-frame-wrap">
+        <div class="panel-head map-head">
+          <div>
+            <h2 class="panel-title">Network Map</h2>
+            <p class="panel-sub">Tailscale and home network</p>
+          </div>
+          <a href="/network-map" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Open full screen ↗</a>
+        </div>
+        <iframe id="network-map-frame" src="about:blank" title="Tailscale Network Map" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <section id="tab-agents" class="tab-panel" aria-label="Agents">
+      <div class="glass-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Monitoring</h2>
+            <p class="panel-sub">Which devices report system stats</p>
+          </div>
+        </div>
+        <div id="agents-coverage-list" class="agents-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-activity" class="tab-panel" aria-label="Activity">
+      <div class="glass-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Activity Log</h2>
+            <p class="panel-sub">Recent device events and control actions</p>
+          </div>
+          <span id="activity-count" class="panel-badge">0</span>
+        </div>
+        <div id="activity-list" class="activity-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card glass-panel">
+      <h3 id="confirm-title" class="modal-title">Confirm Action</h3>
+      <p id="confirm-body" class="modal-body"></p>
+      <div id="confirm-extra" class="modal-extra"></div>
+      <div class="modal-actions">
+        <button type="button" id="confirm-cancel" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirm-ok" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/app.js" defer></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
